@@ -1,7 +1,10 @@
 
 services:
   jenkins:
-    image: jenkins/jenkins:lts-jdk21
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: devmart-jenkins:lts-jdk21-custom
     container_name: devmart-jenkins
     restart: unless-stopped
     user: root
@@ -15,4 +18,4 @@ services:
 volumes:
   jenkins_home:
     external: true
-    name: jenkins_home
+    name: jenkins_jenkins_home

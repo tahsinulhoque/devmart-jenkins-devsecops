@@ -1,659 +1,438 @@
-# DevMart --- Secure CI/CD & DevSecOps Platform
+::: {align="center"}
+# DevMart
 
-> A cloud-native e-commerce platform evolving toward automated CI/CD,
-> security scanning, Kubernetes orchestration, AWS deployment, GitOps,
-> and observability.
+### Secure CI/CD & DevSecOps Platform
 
-**Repository:**
-[`devmart-jenkins-devsecops`](https://github.com/tahsinulhoque/devmart-jenkins-devsecops)\
-**Project status:** Active development\
-**Primary CI/CD target:** Jenkins\
-**Deployment target:** Amazon EKS (planned)\
-**GitOps target:** Argo CD (planned)
+**A cloud-native e-commerce platform evolving through containerization,
+automated CI/CD, security scanning, Kubernetes orchestration, and
+cloud-native operations.**
 
-------------------------------------------------------------------------
-
-## Overview
-
-DevMart is an evolving cloud-native e-commerce project used to practice
-backend development, containerization, Kubernetes, CI/CD, DevSecOps, and
-cloud infrastructure.
-
-The current implementation includes a FastAPI Authentication Service
-with JWT-based authentication, bcrypt password hashing, SQLAlchemy,
-MySQL, Docker, Docker Compose, and local Kubernetes manifests. The
-frontend and additional backend service directories are part of the
-repository; full application integration and the wider production
-architecture remain in progress.
-
-The next phase is to make **Jenkins the primary CI/CD orchestrator**,
-add code-quality and security gates, publish versioned container images
-to Amazon ECR, and deploy to Amazon EKS. Argo CD is planned to manage
-Kubernetes delivery through GitOps, while Prometheus and Grafana will
-provide monitoring and dashboards.
-
-> **Status note:** Tools and infrastructure marked *Planned* or *In
-> progress* are target work, not claims of an already completed
-> deployment.
-
-## Table of Contents
-
--   [Current Implementation](#current-implementation)
--   [Target Architecture](#target-architecture)
--   [Technology Stack](#technology-stack)
--   [Repository Structure](#repository-structure)
--   [Authentication Service](#authentication-service)
--   [Run Locally with Docker Compose](#run-locally-with-docker-compose)
--   [Local Kubernetes](#local-kubernetes)
--   [Configuration and Secrets](#configuration-and-secrets)
--   [Jenkins CI/CD and DevSecOps Plan](#jenkins-cicd-and-devsecops-plan)
--   [AWS Deployment Plan](#aws-deployment-plan)
--   [GitOps with Argo CD](#gitops-with-argo-cd)
--   [Monitoring and Observability](#monitoring-and-observability)
--   [Security Principles](#security-principles)
--   [Roadmap](#roadmap)
--   [Testing and Troubleshooting](#testing-and-troubleshooting)
--   [Author](#author)
+[![GitHub](https://img.shields.io/badge/GitHub-Repository-181717?logo=github)](https://github.com/tahsinulhoque/devmart-jenkins-devsecops)
+[![Jenkins](https://img.shields.io/badge/CI%2FCD-Jenkins-D24939?logo=jenkins)](https://www.jenkins.io/)
+[![Docker](https://img.shields.io/badge/Containers-Docker-2496ED?logo=docker)](https://www.docker.com/)
+[![Kubernetes](https://img.shields.io/badge/Orchestration-Kubernetes-326CE5?logo=kubernetes)](https://kubernetes.io/)
+:::
 
 ------------------------------------------------------------------------
 
-## Current Implementation
+## Project Overview
 
-### Implemented foundation
+DevMart is a cloud-native e-commerce application and hands-on
+DevOps/DevSecOps engineering project. It brings together a Next.js
+frontend, FastAPI backend services, MySQL, Docker, Kubernetes manifests,
+and a Jenkins-based CI/CD workflow.
 
--   FastAPI Authentication Service
--   User registration and login endpoints
--   JWT token generation and validation
--   Password hashing with bcrypt
--   Protected API routes and HTTP Bearer authentication
--   SQLAlchemy ORM and Pydantic validation
--   MySQL integration
--   Dockerized authentication service
--   Docker Compose configuration for local development
--   Kubernetes manifests for namespace, application deployment, service,
-    configuration, secrets, MySQL, persistent volume claim, and NGINX
-    Ingress
--   Local routing configuration using `devmart.local`
-    (environment-dependent)
+The project is being developed in stages. The current focus is to
+stabilize the local application and Jenkins CI pipeline, then introduce
+automated code-quality checks, dependency and container security
+scanning, image publishing, Kubernetes delivery, and observability.
 
-### In progress / not yet confirmed as production-ready
+> **Project status:** Active development. Components described as
+> *planned*, *in progress*, or *not yet verified* are not represented as
+> production-ready.
 
--   Complete frontend-to-backend integration
--   Full e-commerce user flows
--   Automated CI/CD using Jenkins
--   Automated quality and security gates
--   AWS infrastructure and EKS deployment
--   GitOps delivery with Argo CD
--   Monitoring, alerting, and centralized logs
+## Architecture
 
-------------------------------------------------------------------------
+The diagram below is the project's implementation architecture and
+roadmap. It replaces the previous text-based architecture sketch.
 
-## Target Architecture
+![DevMart CI/CD Architecture](screenshots/architecture.jpg)
 
-The following diagram describes the **planned target architecture**, not
-a currently deployed production environment.
+*Architecture image: `screenshots/architecture.jpg`*
 
-``` text
-Developer
-   |
-   v
-GitHub Repository (monorepo)
-   |
-   | push / pull request
-   v
-Jenkins Pipeline (Jenkinsfile)
-   |
-   +--> Checkout and change detection
-   +--> Build and automated tests
-   +--> SonarQube analysis and Quality Gate
-   +--> OWASP Dependency-Check
-   +--> Trivy filesystem / configuration scan
-   +--> Build container images
-   +--> Trivy container image scan
-   |
-   | required checks pass
-   v
-Amazon ECR (versioned container images)
-   |
-   v
-Deployment configuration / GitOps repository
-   |
-   v
-Argo CD (planned)
-   |
-   v
-Amazon EKS (planned Kubernetes runtime)
-   |
-   +--> Frontend workload (when integrated)
-   +--> Authentication Service
-   +--> Additional services as they are implemented
-   +--> Ingress / AWS Load Balancer
-   +--> Database (Amazon RDS for MySQL is the preferred production option)
-   |
-   v
-Prometheus + Grafana + Kubernetes metrics
-   |
-   +--> Dashboards and alerts
-   +--> AWS CloudWatch for AWS/platform logs and metrics where configured
-```
+## Current Implementation Status
 
-### Pipeline responsibilities
+### Application foundation
 
-  -----------------------------------------------------------------------
-  Component               Responsibility          Status
-  ----------------------- ----------------------- -----------------------
-  GitHub                  Source control and pull Implemented
-                          requests                
+-   Next.js frontend project structure is present.
+-   FastAPI backend service structure includes Authentication, Product,
+    and Order services.
+-   MySQL is used for local persistence.
+-   Docker Compose configuration is present for the application
+    services.
+-   Kubernetes manifest foundation is present in `k8s/`.
+-   Authentication service foundation includes JWT-based authentication,
+    password hashing, SQLAlchemy, and MySQL integration.
 
-  Jenkins                 CI orchestration        Planned
-                          through `Jenkinsfile`   
+### Local DevOps environment
 
-  SonarQube               Static analysis and     Planned
-                          Quality Gate            
+-   Jenkins is installed and accessible locally through Docker.
+-   Required Jenkins plugins have been installed.
+-   A root-level `Jenkinsfile` is present.
+-   The initial Jenkins pipeline contains Checkout, Project Validation,
+    Backend Syntax Check, Frontend Install and Build, and SonarQube
+    Analysis stages.
+-   SonarQube Community container is available locally, but browser
+    connectivity and Jenkins analysis integration still require
+    verification.
 
-  OWASP Dependency-Check  Dependency              Planned
-                          vulnerability analysis  
+### Verification status
 
-  Trivy                   Filesystem and          Planned
-                          container image         
-                          scanning                
-
-  Docker                  Build container images  Local containerization
-                                                  implemented; CI image
-                                                  pipeline planned
-
-  Amazon ECR              Store versioned         Planned
-                          container images        
-
-  Amazon EKS              Run Kubernetes          Planned
-                          workloads on AWS        
-
-  Argo CD                 Reconcile Kubernetes    Planned
-                          desired state from Git  
-
-  Prometheus              Collect metrics         Planned
-
-  Grafana                 Dashboards and          Planned
-                          visualization           
-
-  CloudWatch              AWS logs and metrics    Planned
-                          where configured        
-  -----------------------------------------------------------------------
-
-------------------------------------------------------------------------
+The Jenkins job has previous build attempts, including failed/aborted
+runs. Therefore, the pipeline must not yet be described as fully
+successful. The next milestone is to get a repeatable successful CI run
+and verify the SonarQube analysis and Quality Gate.
 
 ## Technology Stack
 
   -----------------------------------------------------------------------
-  Area                    Technologies            Status
+  Area                    Technology              Current status
   ----------------------- ----------------------- -----------------------
-  Frontend                Next.js, TypeScript,    Present in repository;
-                          Tailwind CSS            integration work
-                                                  remains
+  Frontend                Next.js, TypeScript     Project structure
+                                                  present; integration
+                                                  verification pending
 
-  Backend                 Python, FastAPI,        Authentication service
-                          SQLAlchemy, Pydantic    implemented
+  Backend                 Python, FastAPI         Authentication,
+                                                  Product, and Order
+                                                  service directories
+                                                  present
 
-  Authentication          JWT, bcrypt, HTTP       Implemented for
-                          Bearer                  authentication service
+  ORM / Validation        SQLAlchemy, Pydantic    Used in backend
+                                                  implementation
 
-  Database                MySQL                   Local integration
-                                                  implemented
+  Authentication          JWT, bcrypt, HTTP       Authentication
+                          Bearer                  foundation implemented
 
-  Containers              Docker, Docker Compose  Local setup implemented
+  Database                MySQL 8                 Local container
+                                                  configuration present
 
-  Orchestration           Kubernetes, kubectl,    Local Kubernetes
-                          Kind, NGINX Ingress     foundation implemented
+  Containers              Docker, Docker Compose  Local setup present
 
-  CI/CD                   Jenkins, Jenkinsfile    Planned
+  CI/CD                   Jenkins, Jenkinsfile    Initial pipeline
+                                                  implemented; successful
+                                                  execution pending
 
-  Code quality            SonarQube, Quality Gate Planned
+  Code quality            SonarQube               Local service setup;
+                                                  analysis integration
+                                                  not yet verified
 
-  Dependency security     OWASP Dependency-Check  Planned
+  Dependency scanning     OWASP Dependency-Check  Planned
 
-  Container / filesystem  Trivy                   Planned
-  security                                        
+  Security scanning       Trivy                   Planned
 
-  Registry                Amazon ECR              Planned
+  Container registry      DockerHub (initial),    Publishing automation
+                          Amazon ECR (future)     planned
 
-  Cloud Kubernetes        Amazon EKS              Planned
+  Orchestration           Kubernetes / Kind       Local cluster and
+                                                  manifest foundation
+                                                  present
+
+  Cloud platform          AWS, Amazon EKS         Planned
 
   Infrastructure as Code  Terraform               Planned
 
   GitOps                  Argo CD                 Planned
 
-  Monitoring              Prometheus, Grafana,    Planned
-                          Node Exporter,          
-                          kube-state-metrics      
-
-  AWS observability       CloudWatch              Planned
+  Monitoring              Prometheus, Grafana     Planned for this
+                                                  project
   -----------------------------------------------------------------------
-
-------------------------------------------------------------------------
 
 ## Repository Structure
 
-The structure below reflects the repository's main areas. Individual
-services and manifests should be checked in the working tree before
-assuming every planned component is complete.
-
 ``` text
 devmart-jenkins-devsecops/
-├── frontend/
 ├── backend/
 │   ├── auth-service/
-│   ├── product-service/        # Verify implementation status
-│   └── order-service/          # Verify implementation status
-├── k8s/
-│   ├── auth-services/
-│   ├── mysql/
-│   ├── namespace.yaml
-│   ├── configmap.yaml
-│   ├── ingress.yaml
-│   └── .gitignore
+│   ├── product-service/
+│   └── order-service/
+├── frontend/
 ├── docs/
+├── jenkins/
+├── k8s/
+├── screenshots/
+│   └── architecture.jpg
 ├── docker-compose.yml
+├── Jenkinsfile
 ├── .gitignore
-├── Jenkinsfile                 # To be added
 └── README.md
 ```
 
-Do not commit local `.env` files or real credentials. If a file such as
-`k8s/secret.yaml` contains real values, remove those values from version
-control and replace them with a safe example or a secret-management
-approach before publishing.
-
-------------------------------------------------------------------------
-
-## Authentication Service
-
-The Authentication Service is the first documented backend service in
-DevMart.
-
-### Main responsibilities
-
--   Register a user
--   Validate input
--   Check email uniqueness
--   Hash passwords with bcrypt
--   Store user data through SQLAlchemy and MySQL
--   Authenticate login requests
--   Generate JWT access tokens
--   Validate bearer tokens for protected endpoints
-
-### Typical request flow
-
-``` text
-Registration:
-Client -> POST /register -> Validate input -> Hash password
-       -> Store user in MySQL -> Return response
-
-Login:
-Client -> POST /login -> Validate credentials
-       -> Verify password -> Generate JWT -> Return token
-
-Protected endpoint:
-Client -> Authorization: Bearer <JWT>
-       -> Validate token -> Authorize request
-```
-
-Use the service's actual API routes and configuration as the source of
-truth; endpoint names can differ between implementations.
-
-------------------------------------------------------------------------
+The repository may evolve as services and deployment manifests are
+completed. Check the working tree for the exact files and paths before
+applying commands.
 
 ## Run Locally with Docker Compose
 
-Run these commands from the repository root, where `docker-compose.yml`
-is located.
+Run commands from the repository root.
 
-### Start services
+### 1. Configure environment variables
+
+Create a local `.env` file based on the variables referenced by
+`docker-compose.yml`. Use local-only credentials and do not commit the
+`.env` file.
+
+The Compose configuration currently references values for MySQL, service
+database connections, and authentication settings, including:
+
+``` env
+MYSQL_ROOT_PASSWORD=
+AUTH_MYSQL_DATABASE=
+AUTH_MYSQL_HOST=
+AUTH_MYSQL_PORT=
+AUTH_MYSQL_USER=
+AUTH_MYSQL_PASSWORD=
+PRODUCT_MYSQL_HOST=
+PRODUCT_MYSQL_PORT=
+PRODUCT_MYSQL_DATABASE=
+PRODUCT_MYSQL_USER=
+PRODUCT_MYSQL_PASSWORD=
+ORDER_MYSQL_HOST=
+ORDER_MYSQL_PORT=
+ORDER_MYSQL_DATABASE=
+ORDER_MYSQL_USER=
+ORDER_MYSQL_PASSWORD=
+SECRET_KEY=
+ALGORITHM=
+ACCESS_TOKEN_EXPIRE_MINUTES=
+```
+
+Use the exact variable names and values required by the current Compose
+file and service code.
+
+### 2. Start application services
 
 ``` bash
 docker compose up --build -d
 ```
 
-### Inspect containers
+### 3. Check service status
 
 ``` bash
 docker compose ps
 ```
 
-### Follow logs
+### 4. Follow logs
 
 ``` bash
 docker compose logs -f
 ```
 
-### Stop services
+### 5. Stop the Compose stack
 
 ``` bash
 docker compose down
 ```
 
-Review the Compose file and required environment variables before
-starting the stack. Do not publish passwords or tokens from local
-environment files in logs, screenshots, or documentation.
+`docker compose down` removes the Compose containers and network, but
+does not remove named volumes unless the `-v` option is explicitly
+supplied. Do not use `-v` if you need to preserve local database data.
 
-------------------------------------------------------------------------
+## Jenkins CI Pipeline
 
-## Local Kubernetes
+The root-level `Jenkinsfile` currently defines these initial stages:
 
-The repository includes Kubernetes manifests for local deployment.
-Validate each manifest against the current cluster and configuration
-before applying it.
+1.  **Checkout** --- checks out the configured SCM revision.
+2.  **Validate Project** --- checks for the expected frontend and
+    backend dependency files.
+3.  **Backend Syntax Check** --- parses Python files to detect syntax
+    errors.
+4.  **Frontend Install and Build** --- installs locked dependencies with
+    `npm ci` and runs the production build.
+5.  **SonarQube Analysis** --- invokes the configured SonarScanner
+    against the frontend and backend source directories.
 
-Typical workflow (run from the repository root):
+### Jenkins local access
 
-``` bash
-kubectl apply -f k8s/namespace.yaml
-kubectl apply -f k8s/configmap.yaml
-```
+When the Jenkins container is running and port `8080` is published:
 
-Apply the appropriate Secret securely, then create database storage and
-database resources if those manifests are present and intended for your
-local environment:
+-   Jenkins dashboard: <http://localhost:8080>
 
-``` bash
-kubectl apply -f k8s/mysql/pvc.yaml
-kubectl apply -f k8s/mysql/deployment.yaml
-kubectl apply -f k8s/mysql/service.yaml
-kubectl apply -f k8s/auth-services/deployment.yaml
-kubectl apply -f k8s/auth-services/service.yaml
-kubectl apply -f k8s/ingress.yaml
-```
+The Jenkinsfile expects a Jenkins tool installation named `SonarScanner`
+and a SonarQube server configuration named `SonarQube`. These names must
+match the configuration in **Manage Jenkins → Tools** and **Manage
+Jenkins → System**.
 
-### Verify resources
+The SonarQube URL configured in Jenkins must be reachable from inside
+the Jenkins container. `localhost` inside a container refers to that
+same container, not the Windows host or another container. Use a shared
+Docker network and the SonarQube container/service name where
+appropriate.
 
-``` bash
-kubectl get pods -n devmart
-kubectl get svc -n devmart
-kubectl get ingress -n devmart
-kubectl describe pod <pod-name> -n devmart
-kubectl logs <pod-name> -n devmart
-```
+### CI pipeline work remaining
 
-These commands assume the namespace and manifest paths match the current
-repository. Confirm names and paths before running them.
+-   Verify Jenkins SCM checkout and repository trigger/webhook.
+-   Stabilize the frontend build stage and resolve any build failures.
+-   Add repeatable backend and frontend automated tests.
+-   Verify SonarQube connectivity from Jenkins.
+-   Run SonarQube analysis successfully.
+-   Add and verify SonarQube Quality Gate enforcement.
+-   Archive build and test reports.
 
-A local URL such as `http://devmart.local:8080/docs` works only if local
-Ingress, port mapping, and host-file configuration are set up
-accordingly.
+## DevSecOps Implementation Plan
 
-------------------------------------------------------------------------
+After the baseline CI pipeline is stable, add security controls in this
+order:
 
-## Configuration and Secrets
+  ---------------------------------------------------------------------------------
+  Stage                      Tool               Intended outcome  Status
+  -------------------------- ------------------ ----------------- -----------------
+  Static code analysis       SonarQube          Analyze code and  Integration
+                                                enforce a Quality verification
+                                                Gate              pending
 
-The application may use environment variables such as:
+  Dependency analysis        OWASP              Identify          Planned
+                             Dependency-Check   vulnerable        
+                                                dependencies and  
+                                                publish a report  
 
-``` env
-DATABASE_URL=
-SECRET_KEY=
-ALGORITHM=
-ACCESS_TOKEN_EXPIRE_MINUTES=
-MYSQL_HOST=
-MYSQL_PORT=
-MYSQL_DATABASE=
-MYSQL_USER=
-MYSQL_PASSWORD=
-```
+  Filesystem/configuration   Trivy              Detect            Planned
+  scan                                          vulnerabilities   
+                                                and configuration 
+                                                issues            
 
-Use a local `.env` file only for local development and ensure it is
-ignored by Git. Commit a sanitized `.env.example` if needed, containing
-placeholders only.
+  Image build                Docker             Build versioned   Planned in CI
+                                                images for        
+                                                validated         
+                                                services          
 
-**Never commit real credentials, database passwords, JWT secrets, AWS
-keys, registry credentials, or Kubernetes secret values.** For CI/CD,
-use Jenkins Credentials and AWS IAM roles or short-lived credentials
-where supported. For Kubernetes, use an appropriate secret-management
-solution and least-privilege access.
+  Container image scan       Trivy              Scan built images Planned
+                                                before            
+                                                publication       
 
-------------------------------------------------------------------------
+  Image publication          DockerHub          Publish versioned Planned
+                                                images for the    
+                                                initial workflow  
 
-## Jenkins CI/CD and DevSecOps Plan
+  Cloud registry             Amazon ECR         Store release     Future phase
+                                                images for AWS    
+                                                deployment        
+  ---------------------------------------------------------------------------------
 
-Jenkins will be the **primary CI/CD orchestrator**. The `Jenkinsfile`
-will be stored at the repository root and will define the pipeline.
+Start new scanners in report-only mode where appropriate. Review the
+findings and define severity thresholds before making scans blocking
+pipeline gates. Keep credentials in Jenkins Credentials; never hard-code
+tokens, passwords, or AWS keys in the Jenkinsfile.
 
-### Proposed stages
+## Kubernetes Deployment
 
-1.  **Checkout** --- retrieve the selected Git revision.
-2.  **Change detection** --- identify whether frontend, backend, or
-    shared configuration changed (an optimization to add after the basic
-    pipeline works).
-3.  **Build and test** --- run the appropriate frontend and backend
-    checks.
-4.  **SonarQube analysis** --- analyze supported source code.
-5.  **Quality Gate** --- stop the pipeline if the configured gate fails.
-6.  **OWASP Dependency-Check** --- scan supported dependency manifests
-    and publish the report.
-7.  **Trivy filesystem/configuration scan** --- scan source and
-    supported configuration files.
-8.  **Docker build** --- build images for services that have validated
-    Dockerfiles.
-9.  **Trivy image scan** --- scan each built image before publishing.
-10. **Publish to ECR** --- push versioned images only when required
-    checks pass.
-11. **Update deployment configuration** --- update the intended image
-    tag in the GitOps/deployment configuration.
-12. **Verify delivery** --- Argo CD and/or deployment checks confirm the
-    desired state is healthy.
+The repository contains a local Kubernetes manifest foundation under
+`k8s/`. The next deployment work is to validate the manifests and deploy
+the application to a local Kubernetes cluster.
 
-### Security gate policy
+Planned activities:
 
-Define thresholds deliberately. For example, the pipeline can fail on a
-failed SonarQube Quality Gate or on vulnerabilities that meet an agreed
-severity threshold. Start with report-only scans if necessary to
-understand existing findings, then enforce blocking policies after
-reviewing and documenting the baseline.
-
-Do not place secrets directly in the `Jenkinsfile`. Use Jenkins
-Credentials, scoped permissions, and secure agent configuration.
-
-> Jenkins integration and these scans are planned until the pipeline has
-> been implemented and successfully run.
-
-------------------------------------------------------------------------
-
-## AWS Deployment Plan
-
-The intended AWS path is **Amazon ECR + Amazon EKS**, provisioned and
-managed with Terraform where practical.
-
-### High-level sequence
-
-1.  Design the AWS network and access model: VPC, subnets, security
-    groups, IAM roles, and required endpoints.
-2.  Create ECR repositories for each deployable service.
-3.  Create an EKS cluster and configure worker capacity and access
-    controls.
-4.  Configure Jenkins access to AWS using least-privilege IAM
-    permissions or short-lived credentials.
-5.  Build and scan images, then publish immutable/versioned tags to ECR.
-6.  Update Kubernetes deployment configuration to reference the
-    published image tags.
-7.  Deploy through Argo CD after GitOps configuration is in place, or
-    use a temporary controlled deployment method during initial
-    validation.
-8.  Verify rollout health, application endpoints, logs, and rollback
+-   Validate namespace, ConfigMap, Secret, storage, and workload
+    manifests.
+-   Confirm service names, ports, environment variables, and image
+    references.
+-   Deploy the required backend and frontend workloads.
+-   Configure Kubernetes Services and NGINX Ingress.
+-   Verify pod readiness, application endpoints, and logs.
+-   Add resource requests/limits, health probes, and rollback
     procedures.
 
-### Database decision
+Example inspection commands:
 
-The existing local Kubernetes setup includes MySQL and persistent
-storage. For an AWS deployment, Amazon RDS for MySQL is the preferred
-production-oriented option to evaluate. Keeping MySQL inside EKS can be
-useful for learning, but requires deliberate storage, backup, recovery,
-upgrades, and availability planning.
+``` bash
+kubectl get nodes
+kubectl get pods -A
+kubectl get deployments -n devmart
+kubectl get services -n devmart
+kubectl get ingress -n devmart
+```
 
-### Operational and cost considerations
+Apply manifests only after checking their actual paths and contents. Do
+not commit real credentials or unencrypted secret values to Git.
 
-EKS, compute, load balancers, NAT gateways, ECR storage, and monitoring
-can incur charges. Use a small learning environment, set billing alerts,
-avoid exposing cluster endpoints unnecessarily, and delete disposable
-resources when finished. Check persistence and backups before destroying
-infrastructure.
+## AWS, GitOps, and Observability Roadmap
 
-------------------------------------------------------------------------
+### AWS deployment
 
-## GitOps with Argo CD
+The intended cloud direction is Amazon ECR and Amazon EKS, with
+Terraform for infrastructure provisioning. The production database
+option to evaluate is Amazon RDS for MySQL.
 
-Argo CD is planned as the continuous delivery controller for Kubernetes.
+Planned work includes VPC and subnet design, IAM roles, ECR
+repositories, EKS cluster provisioning, secure image publishing,
+ingress/load balancing, TLS, backup, and cost controls.
 
-**Intended responsibility split:**
+### GitOps with Argo CD
 
--   **Jenkins:** test code, run quality/security checks, build images,
-    publish to ECR, and update the intended deployment configuration.
+Argo CD is planned for Kubernetes delivery. The intended responsibility
+split is:
+
+-   **Jenkins:** test, analyze, scan, build, publish images, and update
+    deployment configuration.
 -   **Git:** store the desired Kubernetes configuration and image
-    version.
--   **Argo CD:** observe Git and synchronize the desired configuration
-    to EKS.
--   **EKS:** run the application workloads.
+    versions.
+-   **Argo CD:** synchronize the desired configuration to the target
+    cluster.
+-   **Kubernetes:** run the application workloads.
 
-Avoid having Jenkins and Argo CD independently manage the same
-deployment in competing ways. Once Argo CD owns delivery, Jenkins should
-generally update Git rather than directly applying the same application
-manifests to the cluster.
+Avoid having Jenkins and Argo CD compete to manage the same deployment
+resources.
 
-------------------------------------------------------------------------
+### Monitoring
 
-## Monitoring and Observability
+Prometheus and Grafana are planned for metrics collection and
+dashboards. Additional components such as Node Exporter,
+kube-state-metrics, Alertmanager, and CloudWatch may be introduced as
+the deployment environment matures.
 
-The planned monitoring stack is:
-
-  Tool                 Intended purpose
-  -------------------- ---------------------------------------------------
-  Prometheus           Scrape and store metrics
-  Grafana              Dashboards and visualization
-  Node Exporter        Host/node metrics where applicable
-  kube-state-metrics   Kubernetes object-state metrics
-  Alertmanager         Route alerts from Prometheus
-  AWS CloudWatch       AWS service metrics and configured log collection
-
-### Planned implementation sequence
-
-1.  Deploy the application to a working Kubernetes environment.
-2.  Install a compatible monitoring stack, for example through Helm.
-3.  Confirm Prometheus targets and metric availability.
-4.  Configure Grafana dashboards for nodes, pods, workloads, and
-    application metrics.
-5.  Add alerts for unavailable workloads and selected resource
-    thresholds.
-6.  Configure log collection and retention appropriate to the
-    environment.
-7.  Document dashboards, alerts, and test evidence.
-
-Monitoring is not complete until the data sources, dashboards, and
-alerts have been validated in the target environment.
-
-------------------------------------------------------------------------
-
-## Security Principles
-
--   Keep real `.env` files and credentials out of Git.
--   Use least-privilege IAM and Kubernetes RBAC.
--   Use TLS for public endpoints when deployed.
--   Scan dependencies, filesystem/configuration, and container images.
--   Pin and version container images; avoid relying on mutable tags for
-    releases.
--   Configure resource requests, limits, and health probes for
-    workloads.
--   Restrict network access and cluster/API exposure.
--   Review Kubernetes Secrets handling; base64 encoding alone is not
-    encryption.
--   Document scan findings and the chosen remediation or exception
-    policy.
--   Back up persistent data before migrations or destructive
-    infrastructure operations.
-
-------------------------------------------------------------------------
+Monitoring is complete only after targets, metrics, dashboards, and
+alerts have been tested.
 
 ## Roadmap
 
-### Phase 1 --- Existing application foundation
+-   [x] Establish the GitHub repository and project structure.
+-   [x] Create the FastAPI authentication foundation.
+-   [x] Configure JWT authentication and password hashing.
+-   [x] Configure local MySQL and Docker Compose foundation.
+-   [x] Add a local Kubernetes manifest foundation.
+-   [x] Install Jenkins and required plugins locally.
+-   [x] Add the initial root-level Jenkinsfile.
+-   [ ] Stabilize Jenkins checkout, validation, and build stages.
+-   [ ] Complete and verify frontend/backend integration and application
+    tests.
+-   [ ] Verify Jenkins-to-SonarQube connectivity and analysis.
+-   [ ] Add SonarQube Quality Gate enforcement.
+-   [ ] Integrate OWASP Dependency-Check.
+-   [ ] Integrate Trivy filesystem/configuration scanning.
+-   [ ] Build and scan Docker images in Jenkins.
+-   [ ] Publish versioned images to DockerHub.
+-   [ ] Complete local Kubernetes deployment and validation.
+-   [ ] Provision AWS infrastructure with Terraform.
+-   [ ] Configure Amazon ECR and Amazon EKS.
+-   [ ] Integrate Argo CD GitOps delivery.
+-   [ ] Configure Prometheus, Grafana, and alerting.
+-   [ ] Complete end-to-end verification and update evidence.
 
--   [x] Repository structure and GitHub version control
--   [x] FastAPI Authentication Service foundation
--   [x] JWT authentication and password hashing
--   [x] MySQL integration for authentication
--   [x] Docker and Docker Compose foundation
--   [x] Local Kubernetes manifest foundation
--   [ ] Validate all current manifests and document reproducible local
-    startup
+## Security and Operations Notes
 
-### Phase 2 --- Application integration
+-   Keep `.env` files, passwords, JWT secrets, access tokens, and cloud
+    credentials out of Git.
+-   Use Jenkins Credentials and least-privilege access.
+-   Prefer immutable/versioned image tags for releases.
+-   Review Kubernetes Secret handling; Base64 encoding is not
+    encryption.
+-   Back up persistent data before destructive operations.
+-   Check Docker volumes before deleting containers or pruning
+    resources.
+-   Monitor CPU and memory usage when running Jenkins, SonarQube,
+    databases, and Kubernetes together on a development laptop.
+-   Mark a feature complete only after it has been run and verified.
 
--   [ ] Complete and verify product/order service functionality
--   [ ] Connect the Next.js frontend to backend APIs
--   [ ] Implement and test core shopping and order flows
--   [ ] Add repeatable automated tests
-
-### Phase 3 --- Jenkins CI
-
--   [ ] Configure Jenkins and repository trigger
--   [ ] Add root-level `Jenkinsfile`
--   [ ] Automate frontend/backend build and tests
--   [ ] Publish build and test reports
-
-### Phase 4 --- DevSecOps controls
-
--   [ ] Integrate SonarQube analysis and Quality Gate
--   [ ] Integrate OWASP Dependency-Check
--   [ ] Integrate Trivy filesystem/configuration scanning
--   [ ] Integrate Docker image scanning with Trivy
--   [ ] Define and document failure thresholds
--   [ ] Secure Jenkins credentials and permissions
-
-### Phase 5 --- AWS and container registry
-
--   [ ] Provision required AWS infrastructure with Terraform
--   [ ] Configure Amazon ECR repositories and image publishing
--   [ ] Provision Amazon EKS
--   [ ] Validate AWS-compatible manifests, storage, networking, and
-    secrets
--   [ ] Configure ingress/load balancing and HTTPS
--   [ ] Decide and document the database deployment approach
-
-### Phase 6 --- GitOps delivery
-
--   [ ] Configure Argo CD
--   [ ] Store deployment configuration in Git
--   [ ] Automate image-tag/configuration updates
--   [ ] Validate synchronization, health checks, and rollback
-
-### Phase 7 --- Monitoring and production readiness
-
--   [ ] Deploy Prometheus and Grafana
--   [ ] Add Kubernetes and application metrics
--   [ ] Configure dashboards and alerts
--   [ ] Configure log collection
--   [ ] Add resource requests/limits and health probes
--   [ ] Review autoscaling, backup/recovery, access controls, and cost
--   [ ] Capture final test evidence and update documentation
-
-------------------------------------------------------------------------
-
-## Testing and Troubleshooting
-
-Useful commands for local validation:
+## Troubleshooting and Useful Commands
 
 ``` bash
-docker compose ps
-docker compose logs -f
-kubectl get pods -n devmart
-kubectl describe pod <pod-name> -n devmart
-kubectl logs <pod-name> -n devmart
-kubectl get svc -n devmart
-kubectl get ingress -n devmart
+# Git
 git status
 git log -5 --oneline
+
+# Docker
+docker ps -a
+docker stats
+docker system df
+
+# Compose
+docker compose ps
+docker compose logs -f
+
+# Kubernetes
+kubectl get nodes
+kubectl get pods -A
+kubectl get events -A
 ```
-
-Before reporting a feature as complete, verify it in the actual
-environment and record the relevant output or screenshot. Keep README
-status labels synchronized with the implementation.
-
-------------------------------------------------------------------------
 
 ## Author
 
@@ -668,8 +447,6 @@ Computer Science Graduate \| DevOps & Cloud Enthusiast
 
 ------------------------------------------------------------------------
 
-> DevMart is an actively evolving portfolio project. The AWS, Jenkins,
-> DevSecOps, GitOps, and monitoring components will be marked as
-> implemented only after they are configured, tested, and documented.
-
-⭐ If you find this project useful, feel free to star the repository.
+::: {align="center"}
+**DevMart --- Build securely. Deliver reliably. Learn continuously.**
+:::

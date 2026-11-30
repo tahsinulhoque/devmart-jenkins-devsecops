@@ -1,3 +1,4 @@
+
 pipeline {
     agent any
 
@@ -6,12 +7,27 @@ pipeline {
         disableConcurrentBuilds()
         skipDefaultCheckout(true)
         timeout(time: 40, unit: 'MINUTES')
+        buildDiscarder(logRotator(
+            numToKeepStr: '10',
+            artifactNumToKeepStr: '5'
+        ))
+    }
+
+    environment {
+        DOCKER_JENKINS_CONTAINER = 'devmart-jenkins'
+        NODE_IMAGE = 'node:22-alpine'
+        PYTHON_IMAGE = 'python:3.12-slim'
+        NEXT_TELEMETRY_DISABLED = '1'
+        NODE_OPTIONS = '--max-old-space-size=1536'
     }
 
     stages {
+
         stage('Checkout') {
             steps {
                 checkout scm
+
+                echo 'Source code checkout completed.'
             }
         }
 
@@ -19,12 +35,17 @@ pipeline {
             steps {
                 sh '''
                     set -eu
+
+                    echo "Validating DevMart project structure..."
+
                     test -f frontend/package.json
                     test -f frontend/package-lock.json
+
                     test -f backend/auth-service/requirements.txt
                     test -f backend/product-service/requirements.txt
                     test -f backend/order-service/requirements.txt
-                    echo "Project validation passed"
+
+                    echo "Project validation passed."
                 '''
             }
         }
@@ -32,30 +53,67 @@ pipeline {
         stage('Backend Syntax Check') {
             steps {
                 sh '''
+                    set -eu
+
+                    echo "Running Python backend syntax validation..."
+
                     docker run --rm \
-                      --volumes-from devmart-jenkins \
+                      --volumes-from "$DOCKER_JENKINS_CONTAINER" \
                       -w "$WORKSPACE" \
-                      python:3.12-slim \
-                      python -c "import ast,pathlib; files=list(pathlib.Path('backend').rglob('*.py')); print('Checking',len(files),'Python files'); [ast.parse(p.read_text(encoding='utf-8'), filename=str(p)) for p in files]; print('Python syntax check passed')"
+                      "$PYTHON_IMAGE" \
+                      python -c "
+import ast
+import pathlib
+
+files = list(pathlib.Path('backend').rglob('*.py'))
+
+print('Checking', len(files), 'Python files')
+
+for file in files:
+    ast.parse(file.read_text(encoding='utf-8'), filename=str(file))
+
+print('Python syntax check passed.')
+"
                 '''
             }
         }
 
-            stage('Frontend Install and Build') {
+        stage('Frontend Install and Build') {
             options {
                 timeout(time: 25, unit: 'MINUTES')
             }
+
             steps {
                 sh '''
                     set -eu
+
+                    echo "Installing frontend dependencies and building Next.js..."
+
                     docker run --rm \
-                      --volumes-from devmart-jenkins \
+                      --volumes-from "$DOCKER_JENKINS_CONTAINER" \
                       -v npm_cache:/root/.npm \
-                      -e NEXT_TELEMETRY_DISABLED=1 \
-                      -e NODE_OPTIONS=--max-old-space-size=2048 \
+                      -e NEXT_TELEMETRY_DISABLED="$NEXT_TELEMETRY_DISABLED" \
+                      -e NODE_OPTIONS="$NODE_OPTIONS" \
                       -w "$WORKSPACE/frontend" \
-                      node:22-alpine \
-                      sh -c 'rm -rf node_modules && npm ci --no-audit --no-fund --prefer-offline --maxsockets=2 --fetch-retries=5 --fetch-retry-mintimeout=5000 --fetch-timeout=300000 && npm run build'
+                      "$NODE_IMAGE" \
+                      sh -c '
+                        set -eu
+
+                        echo "Installing dependencies..."
+                        npm ci \
+                          --no-audit \
+                          --no-fund \
+                          --prefer-offline \
+                          --maxsockets=2 \
+                          --fetch-retries=5 \
+                          --fetch-retry-mintimeout=5000 \
+                          --fetch-timeout=300000
+
+                        echo "Starting Next.js production build..."
+                        npm run build
+
+                        echo "Frontend production build passed."
+                      '
                 '''
             }
         }
@@ -64,15 +122,22 @@ pipeline {
             steps {
                 script {
                     def scannerHome = tool 'SonarScanner'
+
                     withSonarQubeEnv('SonarQube') {
                         withEnv(["SCANNER_HOME=${scannerHome}"]) {
                             sh '''
+                                set -eu
+
+                                echo "Starting SonarQube analysis..."
+
                                 "$SCANNER_HOME/bin/sonar-scanner" \
                                   -Dsonar.projectKey=DevMart \
                                   -Dsonar.projectName=DevMart \
                                   -Dsonar.sources=frontend,backend \
                                   -Dsonar.exclusions=**/node_modules/**,**/.next/** \
                                   -Dsonar.sourceEncoding=UTF-8
+
+                                echo "SonarQube analysis completed."
                             '''
                         }
                     }
@@ -83,13 +148,29 @@ pipeline {
 
     post {
         success {
-            echo 'DevMart CI pipeline passed.'
+            echo '''
+            ========================================
+                 DEVMART CI PIPELINE SUCCESSFUL
+            ========================================
+            Checkout:             PASSED
+            Project Validation:   PASSED
+            Backend Syntax:       PASSED
+            Frontend Build:       PASSED
+            SonarQube Analysis:   COMPLETED
+            ========================================
+            '''
         }
+
         failure {
-            echo 'Pipeline failed. Check the failed stage in Console Output.'
+            echo 'DevMart pipeline failed. Check the failed stage in Console Output.'
         }
+
+        aborted {
+            echo 'DevMart pipeline was aborted or timed out.'
+        }
+
         always {
-            echo 'Pipeline execution finished.'
+            echo 'DevMart pipeline execution finished.'
         }
     }
 }

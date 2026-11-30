@@ -1,4 +1,3 @@
-::: {align="center"}
 # DevMart
 
 ### Secure CI/CD & DevSecOps Platform
@@ -447,6 +446,6 @@ Computer Science Graduate \| DevOps & Cloud Enthusiast
 
 ------------------------------------------------------------------------
 
-::: {align="center"}
+
 **DevMart --- Build securely. Deliver reliably. Learn continuously.**
-:::
+

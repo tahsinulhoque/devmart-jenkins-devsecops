@@ -78,6 +78,30 @@ print('Python syntax check passed.')
             }
         }
 
+        stage('Auth Service Unit Tests') {
+            steps {
+                sh '''
+                    set -eu
+
+                    echo "Running Auth Service unit tests..."
+
+                    docker run --rm \
+                      --volumes-from "$DOCKER_JENKINS_CONTAINER" \
+                      -w "$WORKSPACE/backend/auth-service" \
+                      "$PYTHON_IMAGE" \
+                      sh -c '
+                        set -eu
+
+                        pip install --no-cache-dir -r requirements.txt
+
+                        pytest -v
+                      '
+
+                    echo "Auth Service unit tests passed."
+                '''
+            }
+        }
+
         stage('Frontend Install and Build') {
             options {
                 timeout(time: 25, unit: 'MINUTES')
@@ -155,6 +179,7 @@ print('Python syntax check passed.')
             Checkout:             PASSED
             Project Validation:   PASSED
             Backend Syntax:       PASSED
+            Auth Unit Tests:      PASSED
             Frontend Build:       PASSED
             SonarQube Analysis:   COMPLETED
             ========================================

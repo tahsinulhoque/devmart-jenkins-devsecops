@@ -26,7 +26,6 @@ pipeline {
         stage('Checkout') {
             steps {
                 checkout scm
-
                 echo 'Source code checkout completed.'
             }
         }
@@ -40,7 +39,6 @@ pipeline {
 
                     test -f frontend/package.json
                     test -f frontend/package-lock.json
-
                     test -f backend/auth-service/requirements.txt
                     test -f backend/product-service/requirements.txt
                     test -f backend/order-service/requirements.txt
@@ -87,6 +85,7 @@ print('Python syntax check passed.')
 
                     docker run --rm \
                       --volumes-from "$DOCKER_JENKINS_CONTAINER" \
+                      -e PYTHONPATH="$WORKSPACE/backend/auth-service" \
                       -w "$WORKSPACE/backend/auth-service" \
                       "$PYTHON_IMAGE" \
                       sh -c '
@@ -124,6 +123,7 @@ print('Python syntax check passed.')
                         set -eu
 
                         echo "Installing dependencies..."
+
                         npm ci \
                           --no-audit \
                           --no-fund \
@@ -134,6 +134,7 @@ print('Python syntax check passed.')
                           --fetch-timeout=300000
 
                         echo "Starting Next.js production build..."
+
                         npm run build
 
                         echo "Frontend production build passed."

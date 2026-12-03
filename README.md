@@ -289,5 +289,3 @@ DevOps & Cloud Engineer
 - **Portfolio:** [tahsinulhoque.netlify.app](https://tahsinulhoque.netlify.app/)
 
 ---
-
-**DevMart — Build. Secure. Deploy. Monitor.**

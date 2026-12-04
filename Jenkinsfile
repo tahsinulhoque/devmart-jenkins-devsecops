@@ -169,6 +169,34 @@ print('Python syntax check passed.')
                 }
             }
         }
+
+        stage('OWASP Dependency-Check') {
+            steps {
+                script {
+                    dependencyCheck(
+                        odcInstallation: 'DP-Check',
+                        additionalArguments: '''
+                            --scan frontend/package-lock.json
+                            --scan backend/auth-service/requirements.txt
+                            --scan backend/product-service/requirements.txt
+                            --scan backend/order-service/requirements.txt
+                            --format HTML
+                            --format XML
+                            --out dependency-check-reports
+                        '''
+                    )
+
+                    dependencyCheckPublisher(
+                        pattern: 'dependency-check-reports/dependency-check-report.xml'
+                    )
+
+                    archiveArtifacts(
+                        artifacts: 'dependency-check-reports/**',
+                        allowEmptyArchive: false
+                    )
+                }
+            }
+        }
     }
 
     post {
@@ -183,6 +211,7 @@ print('Python syntax check passed.')
             Auth Unit Tests:      PASSED
             Frontend Build:       PASSED
             SonarQube Analysis:   COMPLETED
+            OWASP Dependency:     COMPLETED
             ========================================
             '''
         }

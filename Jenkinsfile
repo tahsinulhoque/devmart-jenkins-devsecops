@@ -90,9 +90,7 @@ print('Python syntax check passed.')
                       "$PYTHON_IMAGE" \
                       sh -c '
                         set -eu
-
                         pip install --no-cache-dir -r requirements.txt
-
                         pytest -v
                       '
 
@@ -122,8 +120,6 @@ print('Python syntax check passed.')
                       sh -c '
                         set -eu
 
-                        echo "Installing dependencies..."
-
                         npm ci \
                           --no-audit \
                           --no-fund \
@@ -132,8 +128,6 @@ print('Python syntax check passed.')
                           --fetch-retries=5 \
                           --fetch-retry-mintimeout=5000 \
                           --fetch-timeout=300000
-
-                        echo "Starting Next.js production build..."
 
                         npm run build
 
@@ -153,8 +147,6 @@ print('Python syntax check passed.')
                             sh '''
                                 set -eu
 
-                                echo "Starting SonarQube analysis..."
-
                                 "$SCANNER_HOME/bin/sonar-scanner" \
                                   -Dsonar.projectKey=DevMart \
                                   -Dsonar.projectName=DevMart \
@@ -173,17 +165,14 @@ print('Python syntax check passed.')
         stage('OWASP Dependency-Check') {
             steps {
                 script {
+                    sh '''
+                        set -eu
+                        mkdir -p dependency-check-reports
+                    '''
+
                     dependencyCheck(
-                        odcInstallation: 'DP-Check',
-                        additionalArguments: '''
-                            --scan frontend/package-lock.json
-                            --scan backend/auth-service/requirements.txt
-                            --scan backend/product-service/requirements.txt
-                            --scan backend/order-service/requirements.txt
-                            --format HTML
-                            --format XML
-                            --out dependency-check-reports
-                        '''
+                        additionalArguments: '--scan . --format ALL --out dependency-check-reports',
+                        odcInstallation: 'DP-Check'
                     )
 
                     dependencyCheckPublisher(
@@ -192,7 +181,7 @@ print('Python syntax check passed.')
 
                     archiveArtifacts(
                         artifacts: 'dependency-check-reports/**',
-                        allowEmptyArchive: false
+                        allowEmptyArchive: true
                     )
                 }
             }

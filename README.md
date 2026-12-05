@@ -284,7 +284,6 @@ Monitoring integration will be completed after the Kubernetes deployment phase.
 
 DevOps & Cloud Engineer
 
-- **GitHub:** [github.com/tahsinulhoque](https://github.com/tahsinulhoque)
 - **LinkedIn:** [linkedin.com/in/tahsinulhoque](https://www.linkedin.com/in/tahsinulhoque/)
 - **Portfolio:** [tahsinulhoque.netlify.app](https://tahsinulhoque.netlify.app/)
 

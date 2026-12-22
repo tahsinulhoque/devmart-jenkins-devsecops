@@ -283,7 +283,7 @@ Monitoring integration will be completed after the Kubernetes deployment phase.
 **Md. Tahsinul Hoque Siddiki**
 
 DevOps & Cloud Engineer
-
+- **Email :** tahsinulhoquesiddiki@gmail.com
 - **LinkedIn:** [linkedin.com/in/tahsinulhoque](https://www.linkedin.com/in/tahsinulhoque/)
 - **Portfolio:** [tahsinulhoque.netlify.app](https://tahsinulhoque.netlify.app/)
 

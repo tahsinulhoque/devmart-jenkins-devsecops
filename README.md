@@ -1,5 +1,15 @@
 # DevMart
 
+## Author
+
+**Md. Tahsinul Hoque Siddiki**
+
+DevOps & Cloud Engineer
+- **Email :** tahsinulhoquesiddiki@gmail.com
+- **LinkedIn:** [linkedin.com/in/tahsinulhoque](https://www.linkedin.com/in/tahsinulhoque/)
+- **Portfolio:** [tahsinulhoque.netlify.app](https://tahsinulhoque.netlify.app/)
+
+
 ### Cloud-Native E-Commerce Platform | CI/CD & DevSecOps
 
 A cloud-native e-commerce platform built with Next.js, FastAPI, MySQL, Docker, and Jenkins. The project focuses on implementing an automated CI/CD pipeline with code quality analysis, security scanning, container image publishing, Kubernetes deployment, and monitoring.
@@ -278,13 +288,5 @@ Monitoring integration will be completed after the Kubernetes deployment phase.
 - Review security scan reports before allowing images to proceed through the pipeline.
 - Preserve persistent application data when managing Docker containers and volumes.
 
-## Author
-
-**Md. Tahsinul Hoque Siddiki**
-
-DevOps & Cloud Engineer
-- **Email :** tahsinulhoquesiddiki@gmail.com
-- **LinkedIn:** [linkedin.com/in/tahsinulhoque](https://www.linkedin.com/in/tahsinulhoque/)
-- **Portfolio:** [tahsinulhoque.netlify.app](https://tahsinulhoque.netlify.app/)
 
 ---
